@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Header from '../components/Header';
 import HeroBanner from '../components/HeroBanner';
+import TrustStrip from '../components/TrustStrip';
 import ExploreSection from '../components/ExploreSection';
 import BlogSection from '../components/BlogSection';
 import FaqSection from '../components/FaqSection';
@@ -24,6 +25,9 @@ export default function HomePage() {
       <main className="flex-1 space-y-4 pb-16 md:pb-0">
         {/* 3 Banners Carousel with Auto-Scroll & Mobile Responsive Images */}
         <HeroBanner />
+
+        {/* DHA & Trade Licence Trust Strip */}
+        <TrustStrip />
 
         {/* Explore Healthcare Products Section */}
         <ExploreSection onSelectProduct={(prod) => setSelectedProduct(prod)} />

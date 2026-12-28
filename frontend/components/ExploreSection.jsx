@@ -12,8 +12,8 @@ export default function ExploreSection({
   initialCategory = 'All',
   initialCategories = null,
   initialProducts = null,
-  headingText = 'Online Pharmacy and Medical Supplies',
-  introText = 'Whether you are looking for everyday wellness essentials, personal care products, medical supplies or healthcare equipment, Global Cure RX Pharmacy is here to make your shopping experience easier.',
+  headingText = 'Your DHA-Licensed Pharmacy in Warsan First, International City',
+  introText = 'Global Cure RX Pharmacy is a community pharmacy on the ground floor of Building P-15, France Cluster, International City. Visit us, call us, or send your order on WhatsApp. A pharmacist checks every prescription before we dispense it.',
   breadcrumbLabel = null,
 }) {
   const router = useRouter();
@@ -122,7 +122,7 @@ export default function ExploreSection({
       )}
 
       {/* Section Header */}
-      <div className="text-center max-w-2xl mx-auto space-y-3 mb-8">
+      <div className="text-center max-w-3xl mx-auto space-y-3 mb-8">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#002b5c] tracking-tight">
           {headingText}
         </h1>

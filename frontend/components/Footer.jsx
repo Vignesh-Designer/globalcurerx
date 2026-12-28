@@ -27,6 +27,9 @@ export default function Footer() {
                 <p className="font-semibold">{settings?.storeName || 'Global Cure RX Pharmacy LLC'}</p>
                 <p>{address}</p>
                 {poBox ? <p className="text-slate-300 mt-0.5">{poBox}</p> : null}
+                <p className="text-cyan-200/90 mt-1.5 font-medium">
+                  DHA licence no. 6676790 &bull; Trade licence no. 1496285
+                </p>
               </div>
             </div>
           </div>
