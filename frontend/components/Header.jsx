@@ -86,18 +86,18 @@ export default function Header() {
           >
             Home
           </Link>
-          <a
-            href="#products"
+          <Link
+            href="/#products"
             className="text-sm font-semibold text-slate-700 hover:text-[#004b93] transition-colors"
           >
             Products
-          </a>
-          <a
-            href="#faq"
+          </Link>
+          <Link
+            href="/#faq"
             className="text-sm font-semibold text-slate-700 hover:text-[#004b93] transition-colors"
           >
             FAQ
-          </a>
+          </Link>
           <a
             href="#contact"
             className="text-sm font-semibold text-slate-700 hover:text-[#004b93] transition-colors"
@@ -178,8 +178,8 @@ export default function Header() {
                   <ChevronRight className="w-4 h-4 text-slate-400" />
                 </Link>
 
-                <a
-                  href="#products"
+                <Link
+                  href="/#products"
                   onClick={closeMenu}
                   className="flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-[#004b93] transition-colors"
                 >
@@ -188,10 +188,10 @@ export default function Header() {
                     <span>Products</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-slate-400" />
-                </a>
+                </Link>
 
-                <a
-                  href="#faq"
+                <Link
+                  href="/#faq"
                   onClick={closeMenu}
                   className="flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold text-slate-800 hover:bg-slate-100 hover:text-[#004b93] transition-colors"
                 >
@@ -200,7 +200,7 @@ export default function Header() {
                     <span>Frequently Asked Questions</span>
                   </div>
                   <ChevronRight className="w-4 h-4 text-slate-400" />
-                </a>
+                </Link>
 
                 <a
                   href="#contact"

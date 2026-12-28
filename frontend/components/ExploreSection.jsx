@@ -1,43 +1,69 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Search, ChevronDown, Filter, X } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { Search, ChevronDown, ChevronRight, X } from 'lucide-react';
 import ProductCard from './ProductCard';
+import { FALLBACK_CATEGORIES, getCategoryPath } from '../lib/categories';
 
-export default function ExploreSection({ onSelectProduct }) {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [selectedCategory, setSelectedCategory] = useState('All');
+export default function ExploreSection({
+  onSelectProduct,
+  initialCategory = 'All',
+  initialCategories = null,
+  initialProducts = null,
+  headingText = 'Online Pharmacy and Medical Supplies',
+  introText = 'Whether you are looking for everyday wellness essentials, personal care products, medical supplies or healthcare equipment, Global Cure RX Pharmacy is here to make your shopping experience easier.',
+  breadcrumbLabel = null,
+}) {
+  const router = useRouter();
+  const hasServerProducts = Array.isArray(initialProducts);
+  const [products, setProducts] = useState(hasServerProducts ? initialProducts : []);
+  const [categories, setCategories] = useState(
+    Array.isArray(initialCategories) && initialCategories.length > 0
+      ? initialCategories
+      : FALLBACK_CATEGORIES
+  );
+  const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [searchQuery, setSearchQuery] = useState('');
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(!hasServerProducts);
+  const isFirstFetchRef = useRef(hasServerProducts);
 
-  const fallbackCategories = [
-    "Medicines",
-    "Vitamins & Supplements",
-    "Cosmetics & Personal Care",
-    "Medical Equipment",
-    "Surgical Products",
-    "Medical Consumables",
-    "Wellness Essentials",
-    "Orthopedic Supports"
-  ];
-
-  // Fetch categories
+  // Sync state if props change on navigation
   useEffect(() => {
+    setSelectedCategory(initialCategory);
+    if (Array.isArray(initialProducts)) {
+      setProducts(initialProducts);
+      setIsLoading(false);
+    }
+    if (Array.isArray(initialCategories) && initialCategories.length > 0) {
+      setCategories(initialCategories);
+    }
+  }, [initialCategory, initialProducts, initialCategories]);
+
+  // Fetch categories if not provided by server
+  useEffect(() => {
+    if (Array.isArray(initialCategories) && initialCategories.length > 0) return;
+
     fetch('/api/categories')
-      .then(res => res.json())
-      .then(data => {
+      .then((res) => res.json())
+      .then((data) => {
         if (Array.isArray(data) && data.length > 0) {
           setCategories(data);
-        } else {
-          setCategories(fallbackCategories);
         }
       })
-      .catch(() => setCategories(fallbackCategories));
-  }, []);
+      .catch(() => {});
+  }, [initialCategories]);
 
-  // Fetch products
+  // Fetch products (skip initial redundant fetch when SSR data is already present and search is empty)
   useEffect(() => {
+    if (isFirstFetchRef.current && !searchQuery.trim() && selectedCategory === initialCategory) {
+      isFirstFetchRef.current = false;
+      return;
+    }
+    isFirstFetchRef.current = false;
+
+    let cancelled = false;
     setIsLoading(true);
     let url = '/api/products';
     const params = new URLSearchParams();
@@ -52,28 +78,56 @@ export default function ExploreSection({ onSelectProduct }) {
     }
 
     fetch(url)
-      .then(res => res.json())
-      .then(data => {
-        if (Array.isArray(data)) {
-          setProducts(data);
+      .then((res) => res.json())
+      .then((data) => {
+        if (!cancelled) {
+          if (Array.isArray(data)) {
+            setProducts(data);
+          }
+          setIsLoading(false);
         }
-        setIsLoading(false);
       })
-      .catch(err => {
-        console.error('Error fetching products', err);
-        setIsLoading(false);
+      .catch((err) => {
+        if (!cancelled) {
+          console.error('Error fetching products', err);
+          setIsLoading(false);
+        }
       });
-  }, [selectedCategory, searchQuery]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedCategory, searchQuery, initialCategory]);
+
+  const handleCategoryChange = (cat) => {
+    if (cat === selectedCategory) return;
+    router.push(getCategoryPath(cat));
+  };
+
+  const displayCategories = categories.length > 0 ? categories : FALLBACK_CATEGORIES;
 
   return (
     <section id="products" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 scroll-mt-20">
+      {/* Breadcrumb (shown on dedicated category pages) */}
+      {breadcrumbLabel && (
+        <nav aria-label="Breadcrumb" className="flex items-center justify-center gap-1.5 text-xs text-slate-500 mb-3">
+          <Link href="/" className="hover:text-[#004b93] transition-colors font-medium">
+            Home
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+          <span className="text-[#002b5c] font-semibold" aria-current="page">
+            {breadcrumbLabel}
+          </span>
+        </nav>
+      )}
+
       {/* Section Header */}
       <div className="text-center max-w-2xl mx-auto space-y-3 mb-8">
         <h1 className="text-2xl sm:text-3xl font-extrabold text-[#002b5c] tracking-tight">
-          Online Pharmacy and Medical Supplies
+          {headingText}
         </h1>
         <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-normal">
-          Whether you are looking for everyday wellness essentials, personal care products, medical supplies or healthcare equipment, Global Cure RX Pharmacy is here to make your shopping experience easier.
+          {introText}
         </p>
       </div>
 
@@ -87,11 +141,11 @@ export default function ExploreSection({ onSelectProduct }) {
             <select
               id="category-select"
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => handleCategoryChange(e.target.value)}
               className="w-full appearance-none bg-white border border-slate-200 text-slate-700 text-[14px] font-semibold py-2.5 pl-3.5 pr-10 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#004b93] focus:border-[#004b93] cursor-pointer"
             >
               <option value="All">Categories: All</option>
-              {(categories.length > 0 ? categories : fallbackCategories).map((cat) => (
+              {displayCategories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -107,7 +161,7 @@ export default function ExploreSection({ onSelectProduct }) {
           <input
             id="search-input"
             type="text"
-            placeholder="Search products..."
+            placeholder={selectedCategory !== 'All' ? `Search in ${selectedCategory}...` : 'Search products...'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full bg-white border border-slate-200 text-slate-800 text-xs py-2.5 pl-9 pr-8 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-[#004b93] focus:border-[#004b93] placeholder-slate-400"
@@ -115,7 +169,9 @@ export default function ExploreSection({ onSelectProduct }) {
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
               className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
             >
               <X className="w-3.5 h-3.5" />
@@ -124,30 +180,32 @@ export default function ExploreSection({ onSelectProduct }) {
         </div>
       </div>
 
-      {/* Category Pills (Quick Filter on Desktop & Mobile) */}
+      {/* Category Pills (Crawlable Links for SEO + Instant Navigation) */}
       <div className="flex items-center space-x-2 overflow-x-auto pb-4 mb-6 scrollbar-none text-[14px]">
-        <button
-          onClick={() => setSelectedCategory('All')}
-          className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap text-[14px] transition-colors ${
+        <Link
+          href="/"
+          aria-current={selectedCategory === 'All' ? 'page' : undefined}
+          className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap text-[14px] transition-colors inline-block ${
             selectedCategory === 'All'
               ? 'bg-[#002b5c] text-white shadow-sm'
               : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
           }`}
         >
           All
-        </button>
-        {(categories.length > 0 ? categories : fallbackCategories).map(cat => (
-          <button
+        </Link>
+        {displayCategories.map((cat) => (
+          <Link
             key={cat}
-            onClick={() => setSelectedCategory(cat)}
-            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap text-[14px] transition-colors ${
+            href={getCategoryPath(cat)}
+            aria-current={selectedCategory === cat ? 'page' : undefined}
+            className={`px-4 py-2 rounded-full font-semibold whitespace-nowrap text-[14px] transition-colors inline-block ${
               selectedCategory === cat
                 ? 'bg-[#002b5c] text-white shadow-sm'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
             }`}
           >
             {cat}
-          </button>
+          </Link>
         ))}
       </div>
 
@@ -167,14 +225,32 @@ export default function ExploreSection({ onSelectProduct }) {
         </div>
       ) : products.length === 0 ? (
         <div className="text-center py-16 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-          <p className="text-base font-semibold text-slate-600">No products found</p>
-          <p className="text-xs text-slate-400 mt-1">Try another category or search keyword</p>
-          <button
-            onClick={() => { setSelectedCategory('All'); setSearchQuery(''); }}
-            className="mt-4 px-4 py-2 bg-[#004b93] text-white text-xs font-semibold rounded-full hover:bg-[#003a73]"
-          >
-            View All Products
-          </button>
+          <p className="text-base font-semibold text-slate-600">
+            {searchQuery.trim()
+              ? 'No products found'
+              : `No products listed in ${selectedCategory} yet`}
+          </p>
+          <p className="text-xs text-slate-400 mt-1">
+            {searchQuery.trim()
+              ? 'Try another category or search keyword'
+              : 'Please check back soon or contact us on WhatsApp for availability.'}
+          </p>
+          {searchQuery.trim() ? (
+            <button
+              type="button"
+              onClick={() => setSearchQuery('')}
+              className="mt-4 px-4 py-2 bg-[#004b93] text-white text-xs font-semibold rounded-full hover:bg-[#003a73]"
+            >
+              Clear Search
+            </button>
+          ) : (
+            <Link
+              href="/"
+              className="inline-block mt-4 px-4 py-2 bg-[#004b93] text-white text-xs font-semibold rounded-full hover:bg-[#003a73]"
+            >
+              View All Products
+            </Link>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
