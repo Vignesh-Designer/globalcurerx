@@ -14,6 +14,8 @@ export default function CategoryPageClient({
   products,
   headingText,
   introText,
+  bottomHeading,
+  bottomText,
 }) {
   const [selectedProduct, setSelectedProduct] = useState(null);
 
@@ -31,6 +33,20 @@ export default function CategoryPageClient({
           introText={introText}
           breadcrumbLabel={categoryName}
         />
+
+        {/* Category Information Block below Product Listing */}
+        {bottomHeading && bottomText && (
+          <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+            <div className="bg-slate-50/80 border border-slate-200/70 rounded-2xl p-6 sm:p-8 space-y-2.5">
+              <h2 className="text-lg sm:text-xl font-extrabold text-[#002b5c] tracking-tight">
+                {bottomHeading}
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed max-w-4xl">
+                {bottomText}
+              </p>
+            </div>
+          </section>
+        )}
       </main>
 
       <Footer />

@@ -128,6 +128,8 @@ export default async function CategoryPage({ params }) {
         products={products}
         headingText={seo.h1}
         introText={seo.intro}
+        bottomHeading={seo.bottomHeading}
+        bottomText={seo.bottomText}
       />
     </>
   );

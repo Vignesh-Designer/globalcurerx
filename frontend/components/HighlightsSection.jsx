@@ -167,7 +167,7 @@ export default function HighlightsSection() {
           <div className="relative z-10 max-w-3xl space-y-6">
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-cyan-300 text-xs font-bold uppercase tracking-wider backdrop-blur-sm">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Global Cure RX Pharmacy LLC</span>
+              <span>Why people choose us</span>
             </div>
 
             <h3 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white leading-tight">
@@ -176,10 +176,19 @@ export default function HighlightsSection() {
 
             <div className="space-y-3 text-slate-200 text-xs sm:text-sm leading-relaxed">
               <p>
-                At Global Cure RX Pharmacy LLC, we bring healthcare and wellness essentials together in one convenient destination.
+                <strong className="text-white font-semibold">A licence you can verify.</strong> Our DHA licence number is printed on every page footer and on our licensing page. Every DHA licence includes a PIN and barcode so you can confirm it on the DHA online verification service.
               </p>
               <p>
-                From everyday vitamins and personal care products to medical equipment and professional healthcare supplies, our goal is to make quality healthcare products more accessible while maintaining responsible standards.
+                <strong className="text-white font-semibold">Answers before purchases.</strong> We tell you whether we have a product, what it costs and when it can reach you, and then you decide. We do not charge you on the website.
+              </p>
+              <p>
+                <strong className="text-white font-semibold">Honest limits.</strong> We do not diagnose illness, and we do not sell prescription-only medicines without a valid prescription. If your symptoms sound serious, we will tell you to see a doctor.
+              </p>
+              <p>
+                <strong className="text-white font-semibold">Records we keep.</strong> We buy from licensed suppliers and keep invoices and batch details, so we can trace a product if there is ever a question about it.
+              </p>
+              <p>
+                <strong className="text-white font-semibold">Local knowledge.</strong> We know the International City clusters, the heat, and the kinds of health needs that come with life here, and we stock accordingly.
               </p>
             </div>
 
